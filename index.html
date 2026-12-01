@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Invitation | Vishmi &amp; Pruthuvi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --gold-primary: #d4af37;
+      --gold-light: #f7e089;
+      --gold-dark: #91680d;
+      --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 85%, #8c6414 100%);
+      --card-w: 290px;
+      --card-h: 520px;
+      --stage-scale: 1;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 30%, #0d1e38 0%, #050d1a 50%, #02050b 100%);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Ambient particles & lighting */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(13, 30, 56, 0.08) 55%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      filter: blur(55px);
+      animation: pulseGlow 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.5; }
+      100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.9; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #f7e089;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #d4af37, 0 0 16px #fcf6ba;
+      opacity: 0.45;
+      animation: floatUp 8s infinite linear;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      50% { opacity: 0.85; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Top Header */
+    header {
+      position: absolute;
+      top: 18px;
+      left: 70px;
+      right: 70px;
+      text-align: center;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    body.card-open header {
+      opacity: 0.25;
+      transform: translateY(-5px);
+    }
+
+    .header-sub {
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #dfba53;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+
+    .header-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      text-shadow: 0 0 25px rgba(212, 175, 55, 0.35);
+    }
+
+    /* ========================================================
+       INTRO VIDEO ANIMATION: DUAL RESPONSIVE BEHAVIOR
+       - PC / Desktop: Exact Envelope Cover Size (290px x 520px), centered directly above envelope location
+       - Mobile: 100vw x 100vh Edge-to-Edge Full Screen
+       ======================================================== */
+    .intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(13, 30, 56, 0.9) 0%, rgba(5, 13, 26, 0.98) 70%);
+      transition: opacity 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .intro-curtain.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* PC / Desktop: Exactly matches the Envelope Jacket size (290px x 520px) with luxury gold frame */
+    .intro-video-container {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.95), 0 0 35px rgba(212, 175, 55, 0.45);
+      border: 2px solid rgba(212, 175, 55, 0.75);
+      animation: videoPopPC 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes videoPopPC {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .intro-video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    /* Pre-video Welcome Cover Photo */
+    .intro-cover-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      cursor: pointer;
+      pointer-events: auto;
+      background: #050d1a;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .intro-cover-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .intro-cover-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    /* Ambient vignette overlay on the video */
+    .video-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 65%, rgba(2, 6, 14, 0.5) 100%);
+    }
+
+    /* Skip Intro Button */
+    .btn-skip-intro {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(10, 25, 48, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      color: #f7e089;
+      padding: 7px 18px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 20;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+    }
+
+    .btn-skip-intro:hover {
+      background: #d4af37;
+      color: #060e1c;
+      transform: scale(1.05);
+    }
+
+    /* Video Sound Toggle Button */
+    .video-sound-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      background: rgba(8, 20, 42, 0.9);
+      border: 1.5px solid #d4af37;
+      color: #f7e089;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 9999;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7), 0 0 15px rgba(212, 175, 55, 0.4);
+      transition: all 0.25s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .video-sound-btn svg {
+      pointer-events: none;
+    }
+
+    .video-sound-btn:hover {
+      background: #d4af37;
+      color: #050e1c;
+      transform: scale(1.08);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.7);
+    }
+
+    .video-sound-btn.unmuted {
+      background: #d4af37;
+      color: #050e1c;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+    }
+
+    /* Floating Tap for Sound Pill Hint */
+    .video-sound-pill {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8, 20, 42, 0.88);
+      border: 1px solid #d4af37;
+      color: #fce899;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 9999;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7), 0 0 12px rgba(212, 175, 55, 0.35);
+      animation: soundPillPulse 2s infinite ease-in-out;
+      transition: all 0.3s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .video-sound-pill svg {
+      animation: soundWave 1.4s infinite ease-in-out;
+    }
+
+    .video-sound-pill.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    @keyframes soundPillPulse {
+      0%, 100% {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7), 0 0 10px rgba(212, 175, 55, 0.3);
+        border-color: rgba(212, 175, 55, 0.6);
+      }
+      50% {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8), 0 0 18px rgba(212, 175, 55, 0.75);
+        border-color: #ffe685;
+      }
+    }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    /* Magical White Cloud / Smoke Clouds Explosion */
+    .smoke-overlay {
+      position: fixed;
+      inset: -50px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 600;
+    }
+
+    .smoke-overlay.active {
+      animation: smokeExplosion 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes smokeExplosion {
+      0% {
+        opacity: 0;
+        transform: scale(0.6);
+        filter: blur(10px);
+      }
+      35% {
+        opacity: 1;
+        transform: scale(1.15);
+        filter: blur(25px);
+      }
+      70% {
+        opacity: 0.95;
+        transform: scale(1.35);
+        filter: blur(35px);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.6);
+        filter: blur(50px);
+      }
+    }
+
+    .smoke-puff {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(245, 245, 255, 0.8) 40%, rgba(230, 240, 255, 0.4) 65%, transparent 80%);
+      filter: blur(20px);
+    }
+
+    .smoke-puff-1 { width: 450px; height: 450px; top: 25%; left: 20%; }
+    .smoke-puff-2 { width: 550px; height: 550px; top: 20%; left: 35%; }
+    .smoke-puff-3 { width: 480px; height: 480px; top: 35%; left: 30%; }
+    .smoke-puff-4 { width: 420px; height: 420px; top: 30%; left: 45%; }
+
+    .light-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 180, 0.6) 40%, transparent 80%);
+      opacity: 0;
+      z-index: 610;
+      pointer-events: none;
+    }
+
+    .light-flash.flash {
+      animation: flashGlow 1.2s ease-out forwards;
+    }
+
+    @keyframes flashGlow {
+      0% { opacity: 0; }
+      25% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* Stage Area using CSS Variable for reliable responsive scaling */
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      perspective: 1400px;
+      opacity: 0;
+      pointer-events: none; /* Strictly prevent clicks while video is playing! */
+      transform: scale(calc(var(--stage-scale) * 0.92));
+      transition: opacity 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .stage.envelope-revealed {
+      opacity: 1;
+      pointer-events: auto; /* Enable envelope clicks only after smoke reveal! */
+      transform: scale(var(--stage-scale));
+    }
+
+    /* Vertical Envelope Assembly */
+    .envelope-assembly {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      cursor: pointer;
+      transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .envelope-assembly:hover:not(.opened) {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .envelope-assembly.opened {
+      transform: translateX(-140px);
+      cursor: default;
+    }
+
+    /* 1. Envelope Backboard & Velvet Interior */
+    .envelope-back {
+      position: absolute;
+      inset: -6px -7px -6px -7px;
+      background: linear-gradient(150deg, #051020 0%, #0a1c36 50%, #030a14 100%);
+      border-radius: 16px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(212, 175, 55, 0.25), 0 0 0 1.5px rgba(212, 175, 55, 0.6);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .envelope-back-interior {
+      position: absolute;
+      inset: 6px;
+      background: radial-gradient(circle at 50% 40%, #0d2242 0%, #040c18 100%);
+      border-radius: 12px;
+      border: 1px dashed rgba(212, 175, 55, 0.3);
+    }
+
+    /* 2. Side Pocket Mask */
+    .side-pocket-mask {
+      position: absolute;
+      top: -12px;
+      bottom: -12px;
+      left: -12px;
+      right: -420px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 3. The Moving Invitation Card */
+    .card-wrap {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: var(--card-w);
+      height: var(--card-h);
+      transform: translateX(0);
+      transition: transform 1.2s cubic-bezier(0.25, 1, 0.35, 1) 0.38s;
+      pointer-events: none;
+      border-radius: 12px;
+    }
+
+    .envelope-assembly.opened .card-wrap {
+      transform: translateX(305px);
+      pointer-events: auto;
+    }
+
+    .envelope-assembly.opened.levitating .card-wrap {
+      animation: sideLevitate 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes sideLevitate {
+      0% { transform: translateX(305px) translateY(0); }
+      50% { transform: translateX(310px) translateY(-8px); }
+      100% { transform: translateX(305px) translateY(0); }
+    }
+
+    .invitation-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #081224;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.45);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.4s ease;
+      transform-style: preserve-3d;
+    }
+
+    .envelope-assembly.opened .invitation-inner {
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 175, 55, 0.45), 0 0 0 1.5px rgba(212, 175, 55, 0.75);
+    }
+
+    .invitation-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #081326;
+    }
+
+    .foil-shimmer {
+      position: absolute;
+      inset: -100%;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 240, 180, 0.2) 45%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 240, 180, 0.2) 55%,
+        transparent 70%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+      animation: shimmerLoop 5s infinite;
+    }
+
+    @keyframes shimmerLoop {
+      0% { transform: translateX(-100%) rotate(25deg); }
+      30%, 100% { transform: translateX(100%) rotate(25deg); }
+    }
+
+    /* 4. Luxury Envelope Front Jacket Cover */
+    .envelope-front-cover {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      left: -7px;
+      width: 226px;
+      border-radius: 16px 0 0 16px;
+      overflow: hidden;
+      z-index: 10;
+      pointer-events: none;
+      box-shadow: -4px 0 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .envelope-front-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .envelope-cover-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 240, 180, 0.08) 45%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 240, 180, 0.08) 55%,
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: 2;
+      animation: coverShimmer 6s infinite ease-in-out;
+    }
+
+    @keyframes coverShimmer {
+      0% { transform: translateX(-150%) rotate(15deg); }
+      40%, 100% { transform: translateX(150%) rotate(15deg); }
+    }
+
+    /* 5. Right Side Gate Flap */
+    .flap-side-gate {
+      position: absolute;
+      top: -6px;
+      right: -7px;
+      width: 118px;
+      height: calc(100% + 12px);
+      transform-origin: right center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.01s ease 0.4s;
+      z-index: 20;
+    }
+
+    .envelope-assembly.opened .flap-side-gate {
+      transform: rotateY(180deg);
+      z-index: 2;
+    }
+
+    .flap-side-gate svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(-5px 0 14px rgba(0, 0, 0, 0.65));
+    }
+
+    /* 6. Gold Ribbon Band */
+    .ribbon-band {
+      position: absolute;
+      top: 50%;
+      left: -7px;
+      right: -7px;
+      height: 26px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, #a07814 0%, #fae792 35%, #e1be58 65%, #a07814 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      z-index: 8;
+      pointer-events: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(130, 95, 10, 0.8);
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope-assembly.opened .ribbon-band {
+      opacity: 0;
+    }
+
+    /* 7. Wax Seal */
+    .wax-seal-btn {
+      position: absolute;
+      top: 50%;
+      right: 42px;
+      transform: translate(50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fced98 0%, #d4af37 45%, #886208 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 30px rgba(212, 175, 55, 0.6), inset 0 2px 5px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(50%, -50%) scale(1.1);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.85);
+    }
+
+    .envelope-assembly.opened .wax-seal-btn {
+      opacity: 0;
+      transform: translate(50%, -50%) scale(0.2);
+      pointer-events: none;
+    }
+
+    .wax-seal-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(70, 48, 4, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3f2a02;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .wax-pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.65);
+      animation: pulseSeal 2s infinite ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes pulseSeal {
+      0% { transform: scale(0.9); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    /* Open Prompt Pill */
+    .open-prompt-pill {
+      position: absolute;
+      bottom: -55px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8, 20, 40, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      padding: 10px 24px;
+      border-radius: 30px;
+      color: #f7e089;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 18px rgba(212, 175, 55, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+      z-index: 30;
+    }
+
+    .open-prompt-pill:hover {
+      background: rgba(16, 38, 72, 0.98);
+      border-color: #f7e089;
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.5);
+    }
+
+    .envelope-assembly.opened .open-prompt-pill {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Action bar controls */
+    .action-panel {
+      position: fixed;
+      bottom: 22px;
+      display: flex;
+      gap: 14px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .action-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, #102647, #08162c);
+      border: 1px solid #d4af37;
+      color: #fce899;
+      padding: 11px 22px;
+      border-radius: 25px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+      background: linear-gradient(135deg, #d4af37, #9b7413);
+      color: #07152b;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Replay Story Pill Button */
+    .btn-replay-intro {
+      position: fixed;
+      bottom: 22px;
+      left: 20px;
+      background: rgba(8, 20, 40, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #f7e089;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 60;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      transition: 0.3s;
+    }
+
+    .btn-replay-intro:hover {
+      background: #d4af37;
+      color: #050e1c;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Fullscreen Zoom Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      padding: 20px;
+      perspective: 1400px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes cardSpinReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.25) rotateY(360deg) rotateZ(-10deg);
+      }
+      40% {
+        opacity: 0.85;
+        transform: scale(0.75) rotateY(140deg) rotateZ(4deg);
+      }
+      75% {
+        opacity: 1;
+        transform: scale(1.03) rotateY(-12deg) rotateZ(-1.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotateY(0deg) rotateZ(0deg);
+      }
+    }
+
+    .modal-overlay.active .modal-content {
+      animation: cardSpinReveal 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .modal-container-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 90vw;
+      max-height: 90vh;
+      position: relative;
+    }
+
+    .modal-content {
+      max-width: 88vw;
+      max-height: 80vh;
+      position: relative;
+      border-radius: 12px;
+      box-shadow: 0 0 50px rgba(212, 175, 55, 0.3), 0 20px 40px rgba(0, 0, 0, 0.9);
+      border: 1.5px solid #d4af37;
+      overflow: hidden;
+      background: #061122;
+      transition: transform 0.3s ease;
+    }
+
+    .modal-content:hover {
+      transform: scale(1.01);
+      box-shadow: 0 0 60px rgba(212, 175, 55, 0.5), 0 25px 50px rgba(0, 0, 0, 0.95);
+    }
+
+    .modal-content img {
+      display: block;
+      max-width: 88vw;
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .modal-visit-hint {
+      margin-top: 10px;
+      background: rgba(6, 17, 34, 0.95);
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      border-radius: 20px;
+      color: #f7e089;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      animation: pulseHint 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 1; color: #fff; text-shadow: 0 0 15px #d4af37; }
+    }
+
+    .modal-content img {
+      width: auto;
+      height: auto;
+      max-width: 88vw;
+      max-height: 86vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      background: rgba(10, 25, 48, 0.9);
+      border: 1px solid #d4af37;
+      border-radius: 50%;
+      color: #f7e089;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .modal-close:hover {
+      background: #d4af37;
+      color: #060d1a;
+      transform: rotate(90deg);
+    }
+
+    /* Tablet and Mid Screens */
+    /* ========================================================
+       MOBILE RESPONSIVE RULES (Exact specifications)
+       ======================================================== */
+    @media (max-width: 768px) {
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        width: 100%;
+        overflow-x: hidden;
+        padding: 0;
+        margin: 0;
+      }
+
+      /* Clean flexible header with relative positioning & no rigid pixel offsets */
+      header {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        width: 100%;
+        max-width: 90vw;
+        margin: 0 auto 15px auto;
+        padding: 0 10px;
+        text-align: center;
+      }
+      .header-title {
+        font-size: 1.35rem;
+        letter-spacing: 1.5px;
+      }
+      .header-sub {
+        font-size: 0.62rem;
+        letter-spacing: 1.5px;
+        line-height: 1.4;
+      }
+
+      /* On Mobile: Fullscreen Edge-to-Edge Video fitting mobile browser dimensions perfectly */
+      .intro-curtain {
+        background: #000;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+      }
+      .intro-video-container {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        animation: none;
+      }
+      .intro-video-container video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* Exact mobile fit without cutting heads or envelope! */
+        object-position: center center;
+        background: #000;
+      }
+      .btn-skip-intro {
+        bottom: 25px;
+        right: 20px;
+        padding: 6px 16px;
+        font-size: 0.72rem;
+      }
+      .video-sound-btn {
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        z-index: 99999;
+        touch-action: manipulation;
+        pointer-events: auto;
+      }
+
+      /* Remove desktop distracting buttons on mobile */
+      .action-panel,
+      .btn-replay-intro {
+        display: none !important;
+      }
+
+      /* Scale and center the 3D envelope wrapper so it cleanly fits within 90% of mobile viewport width */
+      :root {
+        --stage-scale: 0.58;
+      }
+      .stage {
+        width: 100%;
+        max-width: 90vw;
+        height: 380px;
+        min-height: auto;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(var(--stage-scale));
+        transform-origin: center center;
+      }
+
+      .envelope-assembly {
+        margin: 0 auto;
+      }
+
+      /* Clean centering of wax seal and prompt pill within envelope */
+      .open-prompt-pill {
+        font-size: 0.75rem;
+        padding: 10px 22px;
+        bottom: -50px;
+        max-width: 90vw;
+        touch-action: manipulation;
+        pointer-events: auto;
+      }
+      .wax-seal-btn {
+        touch-action: manipulation;
+        pointer-events: auto;
+      }
+      .card-wrap {
+        touch-action: manipulation;
+      }
+      .invitation-inner {
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: rgba(212, 175, 55, 0.25);
+      }
+      .modal-close {
+        width: 44px;
+        height: 44px;
+        touch-action: manipulation;
+        top: 10px;
+        right: 10px;
+      }
+      .modal-content {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      /* Open state sliding: perfectly centered in mobile view */
+      .envelope-assembly.opened {
+        transform: translateX(-110px);
+      }
+      .envelope-assembly.opened .card-wrap {
+        transform: translateX(220px);
+      }
+      @keyframes sideLevitate {
+        0% { transform: translateX(220px) translateY(0); }
+        50% { transform: translateX(223px) translateY(-5px); }
+        100% { transform: translateX(220px) translateY(0); }
+      }
+
+      /* Ensure modal overlay and full view card are dead-centered in mobile browser */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+      .modal-container-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 92vw;
+        margin: auto;
+        position: relative;
+      }
+      .modal-content {
+        max-width: 88vw;
+        max-height: 75vh;
+        max-height: 75dvh;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-content img {
+        max-width: 86vw;
+        max-height: 72vh;
+        max-height: 72dvh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      :root {
+        --stage-scale: 0.55;
+      }
+      .header-title {
+        font-size: 1.2rem;
+      }
+      .envelope-assembly.opened {
+        transform: translateX(-105px);
+      }
+      .envelope-assembly.opened .card-wrap {
+        transform: translateX(210px);
+      }
+      @keyframes sideLevitate {
+        0% { transform: translateX(210px) translateY(0); }
+        50% { transform: translateX(213px) translateY(-5px); }
+        100% { transform: translateX(210px) translateY(0); }
+      }
+      .modal-overlay {
+        padding: 10px;
+      }
+      .modal-content {
+        max-width: 90vw;
+        max-height: 74vh;
+        max-height: 74dvh;
+      }
+      .modal-content img {
+        max-width: 88vw;
+        max-height: 70vh;
+        max-height: 70dvh;
+      }
+      .modal-visit-hint {
+        font-size: 0.72rem;
+        padding: 8px 14px;
+        margin-top: 8px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      :root {
+        --stage-scale: 0.52;
+      }
+      .header-title {
+        font-size: 1.1rem;
+      }
+      .envelope-assembly.opened {
+        transform: translateX(-100px);
+      }
+      .envelope-assembly.opened .card-wrap {
+        transform: translateX(200px);
+      }
+      @keyframes sideLevitate {
+        0% { transform: translateX(200px) translateY(0); }
+        50% { transform: translateX(203px) translateY(-5px); }
+        100% { transform: translateX(200px) translateY(0); }
+      }
+    }
+
+    @media (max-height: 650px) and (min-width: 769px) {
+      :root {
+        --stage-scale: 0.7;
+      }
+      header {
+        top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Golden Floating Sparkles -->
+  <div class="ambient-bg" id="particles">
+    <div class="ambient-glow"></div>
+  </div>
+
+  <header id="header">
+    <div class="header-sub">Cordially Invited To Celebrate The Wedding Of</div>
+    <h1 class="header-title">Vishmi &amp; Pruthuvi</h1>
+  </header>
+
+  <!-- ========================================================
+       INTRO VIDEO ANIMATION: COUPLE THROWING ENVELOPE + SMOKE BURST
+       ======================================================== -->
+  <div class="intro-curtain" id="introCurtain">
+    <div class="intro-video-container">
+      <div class="intro-cover-screen" id="introCoverScreen" title="Tap to Enter">
+        <img src="welcome_cover.jpg" alt="Vishmi &amp; Pruthuvi - Welcome to Our Celebration">
+      </div>
+      <video id="introVideo" playsinline preload="auto">
+        <source src="couple_envelope.mp4" type="video/mp4">
+      </video>
+      <div class="video-vignette"></div>
+      
+      <!-- Video Audio On / Off Toggle Button -->
+      <button class="video-sound-btn" id="videoSoundBtn" title="Video Sound: On / Off">
+        <!-- Sound Muted Icon (Default) -->
+        <svg class="vid-sound-off-icon" id="vidSoundOffIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27l4.73 4.73H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+        <!-- Sound On Icon -->
+        <svg class="vid-sound-on-icon" id="vidSoundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+      </button>
+
+      <button class="btn-skip-intro" id="btnSkipIntro">Skip</button>
+    </div>
+  </div>
+
+  <!-- Divine White Smoke Clouds Overlay -->
+  <div class="smoke-overlay" id="smokeOverlay">
+    <div class="smoke-puff smoke-puff-1"></div>
+    <div class="smoke-puff smoke-puff-2"></div>
+    <div class="smoke-puff smoke-puff-3"></div>
+    <div class="smoke-puff smoke-puff-4"></div>
+  </div>
+
+  <!-- Divine Light Flash -->
+  <div class="light-flash" id="lightFlash"></div>
+
+  <!-- Replay Story Button -->
+  <button class="btn-replay-intro" id="btnReplayIntro" title="Replay Running Video">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+    </svg>
+    Replay Story
+  </button>
+
+  <!-- MAIN STAGE: LUXURY ENVELOPE (Revealed from the smoke!) -->
+  <div class="stage" id="mainStage">
+    <div class="envelope-assembly" id="envelopeAssembly">
+      
+      <!-- 1. Envelope Backboard & Velvet Lining -->
+      <div class="envelope-back">
+        <div class="envelope-back-interior"></div>
+      </div>
+
+      <!-- 2. Side Pocket Mask (strictly clips card top/bottom/left, opens to right) -->
+      <div class="side-pocket-mask">
+        <div class="card-wrap" id="cardWrap">
+          <div class="invitation-inner" id="cardInner">
+            <img src="envelope_card.jpg" alt="Wedding Invitation Card - Vishmi &amp; Pruthuvi">
+            <div class="foil-shimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Gold Ribbon Band -->
+      <div class="ribbon-band"></div>
+
+      <!-- 4. Luxury Envelope Front Jacket Cover -->
+      <div class="envelope-front-cover">
+        <div class="envelope-cover-shimmer"></div>
+
+        <svg viewBox="0 0 226 532" preserveAspectRatio="none">
+          <defs>
+            <radialGradient id="coverRadial" cx="30%" cy="30%" r="90%">
+              <stop offset="0%" stop-color="#122a4f" />
+              <stop offset="45%" stop-color="#0a1a33" />
+              <stop offset="100%" stop-color="#040b17" />
+            </radialGradient>
+            
+            <linearGradient id="goldLuxury" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b88924" />
+              <stop offset="25%" stop-color="#fae792" />
+              <stop offset="50%" stop-color="#9a7116" />
+              <stop offset="75%" stop-color="#fff2aa" />
+              <stop offset="100%" stop-color="#8a610f" />
+            </linearGradient>
+
+            <linearGradient id="goldHolo" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#aa7c19" />
+              <stop offset="50%" stop-color="#ffe89a" />
+              <stop offset="100%" stop-color="#aa7c19" />
+            </linearGradient>
+
+            <pattern id="damaskPattern" width="38" height="38" patternUnits="userSpaceOnUse" opacity="0.08">
+              <path d="M 19 0 C 10 10 0 19 19 38 C 38 19 28 10 19 0 Z" fill="none" stroke="#fcf6ba" stroke-width="0.8"/>
+              <circle cx="19" cy="19" r="2.8" fill="#fcf6ba" />
+              <path d="M 0 19 C 10 19 19 28 19 38 C 19 28 28 19 38 19 C 28 19 19 10 19 0 C 19 10 10 19 0 19 Z" fill="none" stroke="#fcf6ba" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+
+          <!-- Main Jacket Body with Texture -->
+          <rect x="0" y="0" width="226" height="532" rx="14" fill="url(#coverRadial)" stroke="url(#goldLuxury)" stroke-width="1.8" />
+          <rect x="0" y="0" width="226" height="532" rx="14" fill="url(#damaskPattern)" />
+
+          <!-- Outer Gold Filigree Border -->
+          <rect x="9" y="9" width="208" height="514" rx="10" fill="none" stroke="url(#goldLuxury)" stroke-width="1.2" />
+          
+          <!-- Inner Dotted Border -->
+          <rect x="14" y="14" width="198" height="504" rx="7" fill="none" stroke="rgba(212, 175, 55, 0.45)" stroke-width="1" stroke-dasharray="3,3" />
+
+          <!-- Traditional Corner Ornaments (Top-Left) -->
+          <g transform="translate(17, 17)">
+            <path d="M 0 0 L 25 0 C 15 10 10 15 0 25 Z" fill="url(#goldLuxury)" opacity="0.8" />
+            <path d="M 0 35 L 0 0 L 35 0" fill="none" stroke="url(#goldHolo)" stroke-width="2" />
+            <circle cx="12" cy="12" r="2.5" fill="#fcf6ba" />
+          </g>
+
+          <!-- Traditional Corner Ornaments (Bottom-Left) -->
+          <g transform="translate(17, 515) scale(1, -1)">
+            <path d="M 0 0 L 25 0 C 15 10 10 15 0 25 Z" fill="url(#goldLuxury)" opacity="0.8" />
+            <path d="M 0 35 L 0 0 L 35 0" fill="none" stroke="url(#goldHolo)" stroke-width="2" />
+            <circle cx="12" cy="12" r="2.5" fill="#fcf6ba" />
+          </g>
+
+          <!-- Traditional Corner Ornaments (Top-Right) -->
+          <g transform="translate(209, 17) scale(-1, 1)">
+            <path d="M 0 0 L 25 0 C 15 10 10 15 0 25 Z" fill="url(#goldLuxury)" opacity="0.8" />
+            <path d="M 0 35 L 0 0 L 35 0" fill="none" stroke="url(#goldHolo)" stroke-width="2" />
+            <circle cx="12" cy="12" r="2.5" fill="#fcf6ba" />
+          </g>
+
+          <!-- Traditional Corner Ornaments (Bottom-Right) -->
+          <g transform="translate(209, 515) scale(-1, -1)">
+            <path d="M 0 0 L 25 0 C 15 10 10 15 0 25 Z" fill="url(#goldLuxury)" opacity="0.8" />
+            <path d="M 0 35 L 0 0 L 35 0" fill="none" stroke="url(#goldHolo)" stroke-width="2" />
+            <circle cx="12" cy="12" r="2.5" fill="#fcf6ba" />
+          </g>
+
+          <!-- Top Lotus Motif -->
+          <g transform="translate(113, 62)">
+            <path d="M 0 -18 C -5 -8 -15 0 0 12 C 15 0 5 -8 0 -18 Z" fill="url(#goldLuxury)" />
+            <path d="M 0 12 C -18 2 -20 -10 -22 -14 C -14 -6 -6 4 0 12 Z" fill="url(#goldLuxury)" opacity="0.85" />
+            <path d="M 0 12 C 18 2 20 -10 22 -14 C 14 -6 6 4 0 12 Z" fill="url(#goldLuxury)" opacity="0.85" />
+            <circle cx="0" cy="18" r="2.2" fill="#fff" />
+          </g>
+
+          <!-- Royal Monogram Centerpiece -->
+          <g transform="translate(113, 266)">
+            <circle cx="0" cy="0" r="49" fill="#061226" stroke="url(#goldLuxury)" stroke-width="2" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.85))" />
+            <circle cx="0" cy="0" r="43" fill="none" stroke="rgba(247, 224, 137, 0.55)" stroke-width="1" stroke-dasharray="3,3" />
+            <circle cx="0" cy="0" r="39" fill="radial-gradient(circle, #0e2444 0%, #061226 100%)" stroke="url(#goldHolo)" stroke-width="1.2" />
+            
+            <path d="M -28 -10 C -20 -25 20 -25 28 -10" fill="none" stroke="url(#goldLuxury)" stroke-width="1.3" />
+            <path d="M -28 10 C -20 25 20 25 28 10" fill="none" stroke="url(#goldLuxury)" stroke-width="1.3" />
+            <circle cx="0" cy="-24" r="2.2" fill="#fff" />
+            <circle cx="0" cy="24" r="2.2" fill="#fff" />
+
+            <text x="0" y="7" text-anchor="middle" font-family="'Cinzel', serif" font-weight="900" font-size="20" fill="url(#goldLuxury)" letter-spacing="3" filter="drop-shadow(0 2px 5px rgba(0,0,0,0.9))">V &amp; P</text>
+            <text x="0" y="21" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="600" font-size="6.8" fill="#f7e089" letter-spacing="3.5">WEDDING</text>
+          </g>
+
+          <!-- Bottom Traditional Floral Flourish -->
+          <g transform="translate(113, 465)">
+            <path d="M 0 16 C -5 6 -14 0 0 -10 C 14 0 5 6 0 16 Z" fill="url(#goldLuxury)" />
+            <path d="M 0 -10 C -16 -2 -18 8 -20 12 C -12 5 -5 -3 0 -10 Z" fill="url(#goldLuxury)" opacity="0.85" />
+            <path d="M 0 -10 C 16 -2 18 8 20 12 C 12 5 5 -3 0 -10 Z" fill="url(#goldLuxury)" opacity="0.85" />
+            <circle cx="0" cy="-16" r="2.2" fill="#fff" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- 5. Right Side Gate Flap -->
+      <div class="flap-side-gate" id="flapSideGate">
+        <svg viewBox="0 0 118 532" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gateGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#0a1d37" />
+              <stop offset="60%" stop-color="#0e284c" />
+              <stop offset="100%" stop-color="#07152b" />
+            </linearGradient>
+            <linearGradient id="gateGold" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#aa7e1c" />
+              <stop offset="50%" stop-color="#fdf4ab" />
+              <stop offset="100%" stop-color="#aa7e1c" />
+            </linearGradient>
+          </defs>
+          <path d="M 118 0 L 118 532 L 20 532 Q 0 532 0 514 L 0 325 Q 35 266 0 207 L 0 18 Q 0 0 20 0 Z" fill="url(#gateGrad)" stroke="url(#gateGold)" stroke-width="1.8" />
+          <path d="M 106 14 L 20 14 Q 10 14 10 22 L 10 202 Q 42 266 10 330 L 10 510 Q 10 518 20 518 L 106 518" fill="none" stroke="rgba(212, 175, 55, 0.55)" stroke-width="1" stroke-dasharray="3,3" />
+          <circle cx="16" cy="180" r="3" fill="url(#gateGold)" />
+          <circle cx="28" cy="225" r="3.5" fill="url(#gateGold)" />
+          <circle cx="34" cy="266" r="4.5" fill="#fff" />
+          <circle cx="28" cy="307" r="3.5" fill="url(#gateGold)" />
+          <circle cx="16" cy="352" r="3" fill="url(#gateGold)" />
+        </svg>
+      </div>
+
+      <!-- 6. Wax Seal -->
+      <div class="wax-seal-btn" id="waxSeal" title="Open Invitation">
+        <div class="wax-pulse"></div>
+        <div class="wax-seal-inner">V &amp; P</div>
+      </div>
+
+      <!-- Open prompt helper -->
+      <div class="open-prompt-pill" id="openPrompt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="#d4af37"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v-6h-2v6zm0-8h2V7h-2v2z"/></svg>
+        <span>Open Invitation</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Action Controls after Opening -->
+  <div class="action-panel" id="actionPanel">
+    <button class="btn-action" id="btnZoom">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+      View Full Card
+    </button>
+    <button class="btn-action" id="btnReplay">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+      Close Envelope
+    </button>
+  </div>
+
+  <!-- Fullscreen Zoom Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-close" id="modalClose">&times;</div>
+    <div class="modal-container-wrapper">
+      <div class="modal-content" id="modalCardClickable" style="cursor: pointer;" title="Click to Visit Full Wedding Website">
+        <img src="invitation_card.jpg" alt="Wedding Invitation Full View - Vishmi &amp; Pruthuvi">
+      </div>
+      <div class="modal-visit-hint" id="modalVisitHint">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+        Click Card to Visit Wedding Website
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ambient Sparkles Generator
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 35; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = `${Math.random() * 100}vw`;
+      sparkle.style.top = `${Math.random() * 100}vh`;
+      sparkle.style.animationDelay = `${Math.random() * 7}s`;
+      sparkle.style.animationDuration = `${5 + Math.random() * 6}s`;
+      sparkle.style.width = `${2 + Math.random() * 3}px`;
+      sparkle.style.height = sparkle.style.width;
+      particlesContainer.appendChild(sparkle);
+    }
+
+    const introCurtain = document.getElementById('introCurtain');
+    const introCoverScreen = document.getElementById('introCoverScreen');
+    const introVideo = document.getElementById('introVideo');
+    const btnSkipIntro = document.getElementById('btnSkipIntro');
+    const smokeOverlay = document.getElementById('smokeOverlay');
+    const lightFlash = document.getElementById('lightFlash');
+    const mainStage = document.getElementById('mainStage');
+    const envelopeAssembly = document.getElementById('envelopeAssembly');
+    const waxSeal = document.getElementById('waxSeal');
+    const openPrompt = document.getElementById('openPrompt');
+    const actionPanel = document.getElementById('actionPanel');
+    const btnZoom = document.getElementById('btnZoom');
+    const btnReplay = document.getElementById('btnReplay');
+    const btnReplayIntro = document.getElementById('btnReplayIntro');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalClose = document.getElementById('modalClose');
+    const cardWrap = document.getElementById('cardWrap');
+    const cardInner = document.getElementById('cardInner');
+
+    let isOpen = false;
+    let introEnded = false;
+
+    // Transition from video to the smoke burst & envelope reveal
+    function transitionToEnvelope() {
+      if (introEnded) return;
+      introEnded = true;
+
+      // Pause video when transitioning
+      if (introVideo) {
+        introVideo.pause();
+      }
+
+      // Trigger white smoke burst & light flash
+      smokeOverlay.classList.add('active');
+      lightFlash.classList.add('flash');
+
+      // Fade out video curtain
+      introCurtain.classList.add('hidden');
+
+      // Reveal luxury envelope emerging out of the smoke
+      setTimeout(() => {
+        mainStage.classList.add('envelope-revealed');
+      }, 500);
+
+      // Remove smoke active class after animation
+      setTimeout(() => {
+        smokeOverlay.classList.remove('active');
+        lightFlash.classList.remove('flash');
+      }, 1800);
+    }
+
+    // Play video smoothly and attempt unmuted playback
+    function startIntroVideo() {
+      introEnded = false;
+      if (introCoverScreen) introCoverScreen.classList.add('hidden');
+      introCurtain.classList.remove('hidden');
+      mainStage.classList.remove('envelope-revealed');
+
+      introVideo.currentTime = 0;
+      introVideo.muted = false;
+      introVideo.defaultMuted = false;
+      introVideo.volume = 1.0;
+
+      const playPromise = introVideo.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          introVideo.muted = false;
+          updateVideoSoundUI(true);
+        }).catch(e => {
+          console.log('Browser blocked unmuted playback, falling back to muted video + waiting gesture:', e);
+          introVideo.muted = true;
+          updateVideoSoundUI(false);
+          introVideo.play().catch(err => console.log('Video play error'));
+        });
+      }
+
+      // Transition when video ends or near completion
+      introVideo.onended = () => {
+        transitionToEnvelope();
+      };
+
+      // Safety timeout only when video really finishes (at least 3.5s played)
+      introVideo.ontimeupdate = () => {
+        if (introVideo.duration && introVideo.duration > 1 && introVideo.currentTime >= introVideo.duration - 0.2) {
+          transitionToEnvelope();
+        }
+      };
+    }
+
+    const videoSoundBtn = document.getElementById('videoSoundBtn');
+    const vidSoundOnIcon = document.getElementById('vidSoundOnIcon');
+    const vidSoundOffIcon = document.getElementById('vidSoundOffIcon');
+    const videoSoundPill = document.getElementById('videoSoundPill');
+
+    function updateVideoSoundUI(isUnmuted) {
+      if (videoSoundBtn) {
+        if (isUnmuted) {
+          videoSoundBtn.classList.add('unmuted');
+          if (vidSoundOnIcon) vidSoundOnIcon.style.display = 'block';
+          if (vidSoundOffIcon) vidSoundOffIcon.style.display = 'none';
+          videoSoundBtn.setAttribute('title', 'Video Sound: Playing (Click to Mute)');
+          if (videoSoundPill) videoSoundPill.classList.add('hidden');
+        } else {
+          videoSoundBtn.classList.remove('unmuted');
+          if (vidSoundOnIcon) vidSoundOnIcon.style.display = 'none';
+          if (vidSoundOffIcon) vidSoundOffIcon.style.display = 'block';
+          videoSoundBtn.setAttribute('title', 'Video Sound: Muted (Click to Unmute)');
+          if (videoSoundPill && !introEnded) videoSoundPill.classList.remove('hidden');
+        }
+      }
+    }
+
+    function unmuteIntroAudio() {
+      if (introVideo) {
+        introVideo.muted = false;
+        introVideo.volume = 1.0;
+        if (introVideo.paused) {
+          introVideo.play().catch(err => console.log('Video play error'));
+        }
+        updateVideoSoundUI(true);
+      }
+    }
+
+    if (videoSoundBtn) {
+      let lastSoundTap = 0;
+      const toggleVideoAudio = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        const now = Date.now();
+        if (now - lastSoundTap < 250) return;
+        lastSoundTap = now;
+
+        if (introVideo) {
+          if (introVideo.muted) {
+            unmuteIntroAudio();
+          } else {
+            introVideo.muted = true;
+            updateVideoSoundUI(false);
+          }
+        }
+      };
+
+      videoSoundBtn.addEventListener('pointerdown', toggleVideoAudio);
+      videoSoundBtn.addEventListener('click', toggleVideoAudio);
+    }
+
+    if (videoSoundPill) {
+      const handlePillClick = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        unmuteIntroAudio();
+      };
+      videoSoundPill.addEventListener('pointerdown', handlePillClick);
+      videoSoundPill.addEventListener('click', handlePillClick);
+    }
+
+    // Modern Browser Fallback: Instant Unmute on ANY document interaction
+    const triggerUnmuteOnFirstInteraction = (e) => {
+      // If clicked skip button, do nothing
+      if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro')) return;
+      if (introVideo && !introEnded && introVideo.muted) {
+        unmuteIntroAudio();
+      }
+      window.removeEventListener('pointerdown', triggerUnmuteOnFirstInteraction);
+      window.removeEventListener('click', triggerUnmuteOnFirstInteraction);
+      window.removeEventListener('touchstart', triggerUnmuteOnFirstInteraction);
+    };
+
+    window.addEventListener('pointerdown', triggerUnmuteOnFirstInteraction, { passive: true });
+    window.addEventListener('click', triggerUnmuteOnFirstInteraction, { passive: true });
+    window.addEventListener('touchstart', triggerUnmuteOnFirstInteraction, { passive: true });
+
+    if (introCoverScreen) {
+      introCoverScreen.addEventListener('click', (e) => {
+        e.stopPropagation();
+        introCoverScreen.classList.add('hidden');
+        startIntroVideo();
+      });
+    }
+
+    // Skip intro button
+    btnSkipIntro.addEventListener('click', (e) => {
+      e.stopPropagation();
+      introVideo.pause();
+      transitionToEnvelope();
+    });
+
+    // Replay story button
+    btnReplayIntro.addEventListener('click', () => {
+      if (isOpen) closeEnvelope();
+      if (introVideo) {
+        introVideo.muted = true;
+        updateVideoSoundUI(false);
+      }
+      startIntroVideo();
+    });
+
+    function launchConfetti() {
+      const duration = 2.5 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 2000 };
+
+      function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+        
+        const count = 35 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, {
+          particleCount: count,
+          origin: { x: randomInRange(0.4, 0.8), y: Math.random() - 0.2 },
+          colors: ['#d4af37', '#fdf5a6', '#aa771c', '#ffffff', '#e3ba52']
+        }));
+      }, 250);
+    }
+
+    // Guard timestamp to prevent accidental touch bleeding into modal/navigation
+    let envelopeOpenedTime = 0;
+    let modalOpenedTime = 0;
+
+    function openEnvelope() {
+      // Guard: Never open envelope while intro video is still active
+      if (!introEnded || isOpen) return;
+      isOpen = true;
+      envelopeOpenedTime = Date.now();
+
+      document.body.classList.add('card-open');
+      envelopeAssembly.classList.add('opened');
+
+      setTimeout(() => {
+        launchConfetti();
+      }, 500);
+
+      setTimeout(() => {
+        if (isOpen) showModalOverlay();
+      }, 1100);
+
+      setTimeout(() => {
+        envelopeAssembly.classList.add('levitating');
+        actionPanel.classList.add('visible');
+      }, 1500);
+    }
+
+    function closeEnvelope() {
+      if (!isOpen) return;
+      isOpen = false;
+
+      envelopeAssembly.classList.remove('levitating');
+      envelopeAssembly.classList.remove('opened');
+      document.body.classList.remove('card-open');
+      actionPanel.classList.remove('visible');
+    }
+
+    function showModalOverlay() {
+      modalOpenedTime = Date.now();
+      modalOverlay.classList.add('active');
+    }
+
+    function hideModalOverlay() {
+      modalOverlay.classList.remove('active');
+    }
+
+    // Robust Click & Touch Handler with delay suppression for mobile browsers
+    function addTouchOrClickHandler(element, callback) {
+      if (!element) return;
+      let lastTouchTime = 0;
+
+      element.addEventListener('touchstart', (e) => {
+        lastTouchTime = Date.now();
+        callback(e);
+      }, { passive: false });
+
+      element.addEventListener('click', (e) => {
+        // Prevent ghost click fired by mobile browser ~300ms after touchstart
+        if (Date.now() - lastTouchTime < 450) {
+          e.preventDefault();
+          return;
+        }
+        callback(e);
+      });
+    }
+
+    // 1. Wax Seal click / tap
+    addTouchOrClickHandler(waxSeal, (e) => {
+      e.stopPropagation();
+      openEnvelope();
+    });
+
+    // 2. Open Prompt Pill click / tap
+    addTouchOrClickHandler(openPrompt, (e) => {
+      e.stopPropagation();
+      openEnvelope();
+    });
+
+    // 3. Entire Envelope assembly tap (when closed)
+    addTouchOrClickHandler(envelopeAssembly, (e) => {
+      if (!isOpen) {
+        openEnvelope();
+      }
+    });
+
+    // 4. View Full Card button
+    addTouchOrClickHandler(btnZoom, (e) => {
+      e.stopPropagation();
+      showModalOverlay();
+    });
+
+    // 5. Slid-Out Card tap: Opens Full View Modal
+    // Enforce 600ms grace period after envelope opens so the slide-out animation completes
+    // and tap on seal/envelope cannot accidentally trigger card click!
+    addTouchOrClickHandler(cardInner, (e) => {
+      if (isOpen && Date.now() - envelopeOpenedTime > 600) {
+        e.stopPropagation();
+        showModalOverlay();
+      }
+    });
+
+    // 6. Full card in modal tap: Visits wedding.html
+    // Enforce 500ms grace period after modal opens so opening tap doesn't immediately navigate!
+    const modalCardClickable = document.getElementById('modalCardClickable');
+    const modalVisitHint = document.getElementById('modalVisitHint');
+    if (modalCardClickable) {
+      addTouchOrClickHandler(modalCardClickable, (e) => {
+        e.stopPropagation();
+        if (Date.now() - modalOpenedTime > 500) {
+          window.location.href = 'wedding.html';
+        }
+      });
+    }
+    if (modalVisitHint) {
+      addTouchOrClickHandler(modalVisitHint, (e) => {
+        e.stopPropagation();
+        if (Date.now() - modalOpenedTime > 500) {
+          window.location.href = 'wedding.html';
+        }
+      });
+    }
+
+    // 7. Modal Close button
+    addTouchOrClickHandler(modalClose, (e) => {
+      e.stopPropagation();
+      hideModalOverlay();
+    });
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        hideModalOverlay();
+      }
+    });
+
+    modalOverlay.addEventListener('touchstart', (e) => {
+      if (e.target === modalOverlay) {
+        hideModalOverlay();
+      }
+    }, { passive: true });
+
+    btnReplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeEnvelope();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isOpen) return;
+      const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+      const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+      if (cardInner) {
+        cardInner.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      }
+    });
+  </script>
+</body>
+</html>

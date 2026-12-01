@@ -1,0 +1,9 @@
+# Dependencies / OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+node_modules/
+.vscode/
+.idea/
