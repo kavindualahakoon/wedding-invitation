@@ -178,13 +178,30 @@
       cursor: pointer;
       pointer-events: auto;
       background: #050d1a;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      overflow: hidden;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.75s ease,
+                  visibility 0.75s ease;
     }
 
     .intro-cover-screen.hidden {
       opacity: 0;
+      transform: scale(1.12);
+      filter: blur(8px);
       pointer-events: none;
       visibility: hidden;
+    }
+
+    @keyframes coverFloatPulse {
+      0% {
+        transform: scale(1) translateY(0px);
+        filter: brightness(1);
+      }
+      100% {
+        transform: scale(1.045) translateY(-4px);
+        filter: brightness(1.06);
+      }
     }
 
     .intro-cover-screen img {
@@ -193,6 +210,7 @@
       object-fit: cover;
       object-position: center center;
       display: block;
+      animation: coverFloatPulse 4s ease-in-out infinite alternate;
     }
 
     /* Ambient vignette overlay on the video */
